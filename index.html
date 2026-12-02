@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Виджет расписания</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+    body {
+        background-color: #121212;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        color: white;
+    }
+
+    .widget-container {
+        background-color: #000000;
+        border-radius: 24px;
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+        width: 480px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    /* ЛЕВАЯ ЧАСТЬ */
+    .left-panel { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .panel-title { font-size: 11px; font-weight: 800; color: #A0A0A0; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; }
+    .lesson-info { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .icon-box {
+        width: 48px; height: 48px; background-color: #9C0D38; border-radius: 12px;
+        display: flex; justify-content: center; align-items: center;
+        font-size: 24px; font-weight: bold; color: #E5A9B9; font-style: italic;
+    }
+    .lesson-details { display: flex; flex-direction: column; gap: 4px; }
+    .lesson-name { font-size: 15px; font-weight: 600; }
+    .room-badge { background-color: #2C2C2C; color: #A0A0A0; font-size: 11px; padding: 2px 6px; border-radius: 6px; width: fit-content; font-weight: 600; }
+    .time-large { font-size: 32px; font-weight: 800; margin: 10px 0 5px 0; letter-spacing: -1px; }
+    .countdown { font-size: 13px; color: #E6C25B; font-weight: 600; }
+    .dots { display: flex; gap: 6px; margin-top: 15px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background-color: #3D3D3D; }
+    .dot.active { background-color: #E6C25B; width: 18px; border-radius: 4px; }
+
+    /* ПРАВАЯ ЧАСТЬ */
+    .right-panel {
+        background-color: #2C2C2C; border-radius: 16px; padding: 16px; width: 190px;
+        display: flex; flex-direction: column; gap: 16px;
+    }
+    .now-section { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid #3D3D3D; padding-bottom: 16px; }
+    .status-indicator { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; color: #E6C25B; text-transform: uppercase; }
+    .dot-yellow { width: 6px; height: 6px; background-color: #E6C25B; border-radius: 50%; }
+    .current-lesson { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+    .current-time { font-size: 11px; color: #A0A0A0; font-weight: 600; }
+    .next-section { display: flex; flex-direction: column; gap: 6px; }
+    .next-title { font-size: 10px; font-weight: 800; color: #A0A0A0; text-transform: uppercase; }
+    .next-lesson { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+    .next-time { font-size: 11px; color: #A0A0A0; font-weight: 600; }
+    .icon { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="widget-container">
+    <div class="left-panel">
+        <div>
+            <div class="panel-title">Следующий урок</div>
+            <div class="lesson-info">
+                <div class="icon-box" id="next-icon">-</div>
+                <div class="lesson-details">
+                    <div class="lesson-name" id="next-name">Загрузка...</div>
+                    <div class="room-badge" id="next-room">каб. -</div>
+                </div>
+            </div>
+            <div class="time-large" id="next-time">--:-- – --:--</div>
+            <div class="countdown" id="next-countdown">-</div>
+        </div>
+        <div class="dots" id="dots-container">
+            <!-- Точки будут генерироваться JS -->
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="now-section">
+            <div class="status-indicator"><div class="dot-yellow"></div> Сейчас</div>
+            <div class="current-lesson" id="current-name"><span class="icon">⏳</span> Ожидание...</div>
+            <div class="current-time" id="current-time">-</div>
+        </div>
+        <div class="next-section">
+            <div class="next-title">Дальше</div>
+            <div class="next-lesson" id="after-next-name"><span class="icon">-</span> -</div>
+            <div class="next-time" id="after-next-time">-</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ВАШЕ РЕАЛЬНОЕ РАСПИСАНИЕ (по дням недели: 0=Вс, 1=Пн, 2=Вт, 3=Ср, 4=Чт, 5=Пт, 6=Сб)
+    // Взято из ваших скриншотов
+    const fullSchedule = {
+        2: [ // ВТОРНИК
+            { name: "Физкультура", start: "08:30", end: "09:10", room: "133", icon: "🏃" },
+            { name: "Англ. язык", start: "09:25", end: "10:05", room: "219", icon: "🇬🇧" },
+            { name: "История", start: "10:20", end: "11:00", room: "133", icon: "📜" },
+            { name: "Физика", start: "11:20", end: "12:00", room: "232", icon: "⚡" },
+            { name: "Геометрия", start: "12:20", end: "13:00", room: "226", icon: "📐" },
+            { name: "Геометрия", start: "13:10", end: "13:50", room: "226", icon: "📐" }
+        ],
+        3: [ // СРЕДА
+            { name: "История", start: "08:30", end: "09:10", room: "133", icon: "📜" },
+            { name: "География", start: "09:25", end: "10:05", room: "231", icon: "🌍" },
+            { name: "Информатика", start: "10:20", end: "11:00", room: "216", icon: "💻" },
+            { name: "Информатика", start: "11:20", end: "12:00", room: "216", icon: "💻" },
+            { name: "Рус. язык", start: "12:20", end: "13:00", room: "216", icon: "✒️" },
+            { name: "Труд", start: "13:10", end: "13:50", room: "214", icon: "🛠️" }
+        ],
+        4: [ // ЧЕТВЕРГ
+            { name: "Алгебра", start: "08:30", end: "09:10", room: "226", icon: "➗" },
+            { name: "Алгебра", start: "09:25", end: "10:05", room: "226", icon: "➗" },
+            { name: "Литература", start: "10:20", end: "11:00", room: "216", icon: "📖" },
+            { name: "Химия", start: "11:20", end: "12:00", room: "211", icon: "🧪" },
+            { name: "Физика", start: "12:20", end: "13:00", room: "232", icon: "⚡" },
+            { name: "География", start: "13:10", end: "13:50", room: "231", icon: "🌍" }
+        ],
+        5: [ // ПЯТНИЦА
+            { name: "История", start: "08:30", end: "09:10", room: "133", icon: "📜" },
+            { name: "Химия", start: "09:25", end: "10:05", room: "211", icon: "🧪" },
+            { name: "Рус. язык", start: "10:20", end: "11:00", room: "216", icon: "✒️" },
+            { name: "Физкультура", start: "11:20", end: "12:00", room: "216", icon: "🏃" },
+            { name: "Геометрия", start: "12:20", end: "13:00", room: "226", icon: "📐" },
+            { name: "Англ. язык", start: "13:10", end: "13:50", room: "219", icon: "🇬🇧" }
+        ],
+        6: [ // СУББОТА
+            { name: "Рус. язык", start: "08:30", end: "09:10", room: "216", icon: "✒️" },
+            { name: "Литература", start: "09:20", end: "10:00", room: "216", icon: "📖" },
+            { name: "ОБЖ", start: "10:20", end: "11:00", room: "224", icon: "🚨" },
+            { name: "Вероятность", start: "11:20", end: "12:00", room: "226", icon: "🎲" },
+            { name: "Биология", start: "12:10", end: "12:50", room: "235", icon: "🌿" }
+        ]
+    };
+
+    function timeToMins(t) {
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+    }
+
+    function updateWidget() {
+        const now = new Date();
+        const day = now.getDay(); // 0 - Вс, 1 - Пн, ...
+        const currentMins = now.getHours() * 60 + now.getMinutes();
+
+        const todaySchedule = fullSchedule[day] || [];
+        
+        let currentLesson = null;
+        let nextLesson = null;
+        let afterNextLesson = null;
+        let currentIndex = -1;
+
+        // Ищем текущий урок и следующие
+        for (let i = 0; i < todaySchedule.length; i++) {
+            const start = timeToMins(todaySchedule[i].start);
+            const end = timeToMins(todaySchedule[i].end);
+
+            if (currentMins >= start && currentMins <= end) {
+                currentLesson = todaySchedule[i];
+                currentIndex = i;
+                nextLesson = todaySchedule[i + 1] || null;
+                afterNextLesson = todaySchedule[i + 2] || null;
+                break;
+            } else if (currentMins < start) {
+                // Если мы на перемене или до начала уроков
+                nextLesson = todaySchedule[i];
+                afterNextLesson = todaySchedule[i + 1] || null;
+                currentIndex = i - 1; // Последний прошедший
+                break;
+            }
+        }
+
+        // Если день закончился
+        if (!nextLesson && !currentLesson && todaySchedule.length > 0) {
+            currentIndex = todaySchedule.length - 1;
+        }
+
+        // --- РЕНДЕР ЛЕВОЙ ПАНЕЛИ (Следующий урок) ---
+        if (nextLesson) {
+            document.getElementById('next-name').textContent = nextLesson.name;
+            document.getElementById('next-room').textContent = `каб. ${nextLesson.room}`;
+            document.getElementById('next-time').textContent = `${nextLesson.start} – ${nextLesson.end}`;
+            document.getElementById('next-icon').textContent = nextLesson.icon;
+            
+            const minsUntil = timeToMins(nextLesson.start) - currentMins;
+            document.getElementById('next-countdown').textContent = `через ${minsUntil} мин`;
+        } else if (todaySchedule.length === 0) {
+            document.getElementById('next-name').textContent = "Выходной";
+            document.getElementById('next-time').textContent = "---";
+            document.getElementById('next-countdown').textContent = "Отдыхай!";
+        } else {
+            document.getElementById('next-name').textContent = "Уроки закончились";
+            document.getElementById('next-time').textContent = "---";
+            document.getElementById('next-countdown').textContent = "Свобода!";
+        }
+
+        // --- РЕНДЕР ПРАВОЙ ПАНЕЛИ ---
+        // Сейчас
+        if (currentLesson) {
+            document.getElementById('current-name').innerHTML = `<span class="icon">${currentLesson.icon}</span> ${currentLesson.name}`;
+            const minsLeft = timeToMins(currentLesson.end) - currentMins;
+            document.getElementById('current-time').textContent = `до ${currentLesson.end} · осталось ${minsLeft} мин`;
+        } else {
+            document.getElementById('current-name').innerHTML = `<span class="icon">☕</span> Перемена`;
+            document.getElementById('current-time').textContent = `Идет отдых`;
+        }
+
+        // Дальше
+        if (afterNextLesson) {
+            document.getElementById('after-next-name').innerHTML = `<span class="icon">${afterNextLesson.icon}</span> ${afterNextLesson.name}`;
+            document.getElementById('after-next-time').textContent = `${afterNextLesson.start} · каб. ${afterNextLesson.room}`;
+        } else {
+            document.getElementById('after-next-name').innerHTML = `-`;
+            document.getElementById('after-next-time').textContent = `-`;
+        }
+
+        // --- РЕНДЕР ТОЧЕК (Индикатор прогресса) ---
+        const dotsContainer = document.getElementById('dots-container');
+        dotsContainer.innerHTML = '';
+        const totalLessons = todaySchedule.length;
+        
+        if (totalLessons > 0) {
+            for (let i = 0; i < totalLessons; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                // Если это текущий урок или следующий (который мы ждем)
+                if (i === currentIndex + 1 || (currentLesson && i === currentIndex)) {
+                    dot.classList.add('active');
+                }
+                dotsContainer.appendChild(dot);
+            }
+        }
+    }
+
+    // Запуск и обновление каждые 10 секунд
+    updateWidget();
+    setInterval(updateWidget, 10000);
+</script>
+</body>
+</html>
