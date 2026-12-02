@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Виджет расписания</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
@@ -12,29 +12,26 @@
     html, body {
         height: 100%;
         width: 100%;
-    }
-
-    body {
-        background-color: #121212;
+        /* Прозрачный фон, чтобы приложение подставило свой */
+        background-color: transparent; 
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 100vh;
-        color: white;
+        overflow: hidden;
+        /* Принудительно белый цвет текста для всей страницы */
+        color: #FFFFFF; 
     }
 
-    /* Контейнер под формат 2x4 (широкий и низкий) */
+    /* Контейнер 2x4 */
     .widget-container {
-        background-color: #000000;
+        background-color: #000000; /* Черный фон самого виджета */
         border-radius: 20px;
         padding: 12px 16px;
         display: flex;
         gap: 12px;
-        width: 320px;      /* Фиксированная ширина под 4 колонки */
-        height: 160px;     /* Фиксированная высота под 2 ряда */
-        max-width: 95vw;
-        max-height: 95vh;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        width: 320px;      
+        height: 160px;     
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     }
 
     /* ЛЕВАЯ ЧАСТЬ */
@@ -49,10 +46,12 @@
     }
     
     .lesson-details { display: flex; flex-direction: column; gap: 2px; }
-    .lesson-name { font-size: 12px; font-weight: 600; line-height: 1.1; }
+    /* Явно задаем белый цвет */
+    .lesson-name { font-size: 12px; font-weight: 600; line-height: 1.1; color: #FFFFFF; }
     .room-badge { background-color: #2C2C2C; color: #A0A0A0; font-size: 9px; padding: 1px 4px; border-radius: 4px; width: fit-content; font-weight: 600; }
     
-    .time-large { font-size: 22px; font-weight: 800; margin: 4px 0 2px 0; letter-spacing: -0.5px; }
+    /* Явно задаем белый цвет */
+    .time-large { font-size: 22px; font-weight: 800; margin: 4px 0 2px 0; letter-spacing: -0.5px; color: #FFFFFF; }
     .countdown { font-size: 10px; color: #E6C25B; font-weight: 600; }
     
     .dots { display: flex; gap: 4px; margin-top: 6px; }
@@ -68,12 +67,16 @@
     .now-section { display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid #3D3D3D; padding-bottom: 8px; }
     .status-indicator { display: flex; align-items: center; gap: 4px; font-size: 8px; font-weight: 800; color: #E6C25B; text-transform: uppercase; }
     .dot-yellow { width: 4px; height: 4px; background-color: #E6C25B; border-radius: 50%; }
-    .current-lesson { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; }
+    
+    /* Явно задаем белый цвет */
+    .current-lesson { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #FFFFFF; }
     .current-time { font-size: 9px; color: #A0A0A0; font-weight: 600; }
     
     .next-section { display: flex; flex-direction: column; gap: 3px; }
     .next-title { font-size: 8px; font-weight: 800; color: #A0A0A0; text-transform: uppercase; }
-    .next-lesson { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; }
+    
+    /* Явно задаем белый цвет */
+    .next-lesson { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #FFFFFF; }
     .next-time { font-size: 9px; color: #A0A0A0; font-weight: 600; }
     
     .icon { font-size: 12px; }
@@ -114,7 +117,13 @@
 
 <script>
     const fullSchedule = {
-        1: [ // ПОНЕДЕЛЬНИК (пусто, если нет данных)
+        1: [ // ПОНЕДЕЛЬНИК
+            { name: "Разговоры о важном", start: "08:30", end: "09:10", room: "133", icon: "🇷🇺" },
+            { name: "Рус. язык", start: "09:25", end: "10:05", room: "216", icon: "✒️" },
+            { name: "Литература", start: "10:20", end: "11:00", room: "216", icon: "📖" },
+            { name: "Алгебра", start: "11:20", end: "12:00", room: "226", icon: "➗" },
+            { name: "Геометрия", start: "12:20", end: "13:00", room: "226", icon: "📐" },
+            { name: "Англ. язык", start: "13:10", end: "13:50", room: "219", icon: "🇬🇧" }
         ],
         2: [ // ВТОРНИК
             { name: "Физкультура", start: "08:30", end: "09:10", room: "133", icon: "🏃" },
